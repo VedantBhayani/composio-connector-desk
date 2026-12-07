@@ -33,14 +33,17 @@ Running it live found **four bugs the offline tests had missed**. All are fixed,
 
 ## How it works
 
-```
-Gmail label ──┐
-              ├─► code reads both, matches each email to one row ──► model proposes writes
-Tracker tab ──┘                                                            │
-                                                                           ▼
-                                   ledger (every decision) ◄── guard: allow-list + argument checks
-                                                                           │
-                                                      sheet edits (rows E:H) + Gmail drafts only
+```mermaid
+flowchart LR
+    G["Gmail label"] --> M["Code: match each email to one row"]
+    T["Tracker tab"] --> M
+    M --> P["Model proposes writes"]
+    M -. "no single match" .-> H["Needs human, no change"]
+    P --> GU{"guarded_execute: allow-list + argument checks"}
+    GU -- "allow" --> W["Sheet edits E:H + Gmail drafts only"]
+    GU -- "block / dry-run" --> X["Not executed"]
+    GU --> L[("Ledger: actions.jsonl")]
+    L --> S["Status tab summary"]
 ```
 
 1. **Code** reads the labelled emails and the `Tracker` tab. The model never reads anything itself.
